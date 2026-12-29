@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Candidate Pre-Exam Verification</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #ffffff;
+      color: #111111;
+      padding: 20px;
+    }
+
+    .page-wrap {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    /* Main horizontal strip matching the sketch */
+    .sketch-bar {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+      border: 1.5px solid #333333;
+      border-radius: 20px 6px 6px 20px;
+      background: #ffffff;
+      overflow: visible; /* Dropdown menu clip na ho */
+    }
+
+    /* Left Side: Square Photo Box */
+    .photo-col {
+      width: 132px;
+      flex-shrink: 0;
+      padding: 14px 14px 14px 18px;
+      border-right: 1.5px solid #333333;
+      border-radius: 19px 0 0 19px;
+      background: #fafafa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-box {
+      width: 92px;
+      height: 92px;
+      border: 1.5px solid #333333;
+      background: #eaeaea;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .photo-box img,
+    .photo-box svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Parallel Columns: App | Name | Lang */
+    .cols-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.3fr 1.25fr 0.85fr;
+      min-width: 0;
+    }
+
+    .col-cell {
+      display: flex;
+      flex-direction: column;
+      border-right: 1.5px solid #333333;
+      min-width: 0;
+    }
+
+    .col-head {
+      height: 46px;
+      padding: 0 14px;
+      border-bottom: 1.5px solid #333333;
+      background: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: #111111;
+      white-space: nowrap;
+    }
+
+    .col-body {
+      flex: 1;
+      min-height: 74px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 600;
+      color: #111111;
+      text-align: center;
+      word-break: break-word;
+    }
+
+    /* Custom Language Dropdown */
+    .lang-body {
+      padding: 0;
+      position: relative;
+    }
+
+    .custom-dropdown {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .dropdown-trigger {
+      width: 100%;
+      height: 100%;
+      min-height: 74px;
+      padding: 0 12px;
+      background: #ffffff;
+      border: none;
+      color: #111111;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      outline: none;
+    }
+
+    .dropdown-trigger:hover,
+    .dropdown-trigger:focus,
+    .custom-dropdown.open .dropdown-trigger {
+      background: #f2f2f2;
+    }
+
+    .dropdown-arrow {
+      width: 14px;
+      height: 14px;
+      stroke: #111111;
+      fill: none;
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .custom-dropdown.open .dropdown-arrow {
+      transform: rotate(180deg);
+    }
+
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: -1.5px;
+      right: -1.5px;
+      background: #ffffff;
+      border: 1.5px solid #333333;
+      list-style: none;
+      z-index: 100;
+    }
+
+    .custom-dropdown.open .dropdown-menu {
+      display: block;
+    }
+
+    .dropdown-option {
+      padding: 11px 12px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #111111;
+      cursor: pointer;
+      border-bottom: 1px solid #d4d4d4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dropdown-option:last-child {
+      border-bottom: none;
+    }
+
+    .dropdown-option:hover,
+    .dropdown-option.focused {
+      background: #efefef;
+    }
+
+    .dropdown-option.selected {
+      background: #e2e2e2;
+      font-weight: 700;
+    }
+
+    /* Far Right: Single Full-Height Start Column (No separate Action header) */
+    .start-col {
+      width: 118px;
+      flex-shrink: 0;
+      display: flex;
+    }
+
+    .btn-start {
+      width: 100%;
+      min-height: 100%;
+      padding: 14px 10px;
+      background: #f0f0f0;
+      color: #111111;
+      border: none;
+      border-radius: 0 5px 5px 0;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-start:hover {
+      background: #222222;
+      color: #ffffff;
+    }
+
+    .btn-start:focus-visible {
+      outline: 2px solid #111111;
+      outline-offset: -3px;
+    }
+
+    /* Narrow Mobile Portrait Layout */
+    @media (max-width: 600px) {
+      body {
+        padding: 12px;
+      }
+
+      .sketch-bar {
+        flex-direction: column;
+        border-radius: 10px;
+      }
+
+      .photo-col {
+        width: 100%;
+        padding: 14px;
+        border-right: none;
+        border-bottom: 1.5px solid #333333;
+        border-radius: 9px 9px 0 0;
+      }
+
+      .cols-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .col-cell {
+        flex-direction: row;
+        border-right: none;
+        border-bottom: 1.5px solid #333333;
+      }
+
+      .col-head {
+        width: 34%;
+        height: auto;
+        min-height: 52px;
+        border-bottom: none;
+        border-right: 1.5px solid #333333;
+      }
+
+      .col-body {
+        flex: 1;
+        min-height: 52px;
+        justify-content: flex-start;
+        text-align: left;
+        padding: 10px 14px;
+      }
+
+      .lang-body {
+        padding: 0;
+      }
+
+      .dropdown-trigger {
+        min-height: 52px;
+        justify-content: space-between;
+        padding: 0 14px;
+      }
+
+      .start-col {
+        width: 100%;
+      }
+
+      .btn-start {
+        min-height: 52px;
+        border-radius: 0 0 9px 9px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="page-wrap">
+    <section class="sketch-bar" aria-label="Candidate Exam Details">
+      <!-- Left: Square Candidate Photo -->
+      <div class="photo-col">
+        <div class="photo-box" id="candidate-photo">
+          <!-- Apni asli photo lagane ke liye is svg ki jagah <img src="photo1.jpg" alt="Candidate Photo"> lagayein -->
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="Candidate Photo Placeholder">
+            <rect width="120" height="120" fill="#dddddd" />
+            <circle cx="60" cy="44" r="22" fill="#888888" />
+            <path d="M22 112 C22 80, 98 80, 98 112 Z" fill="#888888" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Middle: App | Name | Lang -->
+      <div class="cols-grid">
+        <div class="col-cell">
+          <div class="col-head">App</div>
+          <div class="col-body" id="display-app-no">202604589123</div>
+        </div>
+
+        <div class="col-cell">
+          <div class="col-head">Name</div>
+          <div class="col-body" id="display-name">Rahul Sharma</div>
+        </div>
+
+        <div class="col-cell">
+          <div class="col-head">Lang</div>
+          <div class="col-body lang-body">
+            <div class="custom-dropdown" id="lang-dropdown">
+              <button
+                type="button"
+                class="dropdown-trigger"
+                id="lang-trigger"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-label="Select Exam Language"
+              >
+                <span id="lang-selected-text">Eng</span>
+                <svg class="dropdown-arrow" viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+
+              <ul class="dropdown-menu" id="lang-menu" role="listbox" aria-label="Language Options">
+                <li class="dropdown-option selected" role="option" data-value="en" data-label="Eng" aria-selected="true">
+                  <span>Eng</span>
+                  <span class="selected-mark">✓</span>
+                </li>
+                <li class="dropdown-option" role="option" data-value="hi" data-label="Hin" aria-selected="false">
+                  <span>Hin</span>
+                  <span class="selected-mark"></span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Far Right: Single Full-Height Start Button -->
+      <div class="start-col">
+        <button type="button" class="btn-start" id="btn-start-exam">Start</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ======== Yahan se candidate details change karein (index.html se match rakhein) ========
+    const CANDIDATE_DATA = {
+      applicationNo: "202604589123",
+      name: "Rahul Sharma"
+    };
+
+    document.getElementById("display-app-no").textContent = CANDIDATE_DATA.applicationNo;
+    document.getElementById("display-name").textContent = CANDIDATE_DATA.name;
+
+    // ======== Custom Dropdown (Default: Eng) ========
+    const dropdown = document.getElementById("lang-dropdown");
+    const trigger = document.getElementById("lang-trigger");
+    const selectedText = document.getElementById("lang-selected-text");
+    const options = Array.from(document.querySelectorAll(".dropdown-option"));
+    const btnStartExam = document.getElementById("btn-start-exam");
+
+    let selectedLang = "en";
+    let selectedLangLabel = "Eng";
+    let focusedIndex = 0;
+
+    function updateFocusedOption(index) {
+      focusedIndex = index;
+      options.forEach((opt, idx) => {
+        opt.classList.toggle("focused", idx === index);
+      });
+    }
+
+    function openDropdown() {
+      dropdown.classList.add("open");
+      trigger.setAttribute("aria-expanded", "true");
+      const currentIdx = options.findIndex((o) => o.dataset.value === selectedLang);
+      updateFocusedOption(currentIdx >= 0 ? currentIdx : 0);
+    }
+
+    function closeDropdown() {
+      dropdown.classList.remove("open");
+      trigger.setAttribute("aria-expanded", "false");
+      options.forEach((opt) => opt.classList.remove("focused"));
+    }
+
+    function selectLanguage(optionEl) {
+      selectedLang = optionEl.dataset.value;
+      selectedLangLabel = optionEl.dataset.label;
+      selectedText.textContent = selectedLangLabel;
+
+      options.forEach((opt) => {
+        const isCurrent = opt === optionEl;
+        opt.classList.toggle("selected", isCurrent);
+        opt.setAttribute("aria-selected", isCurrent ? "true" : "false");
+        const mark = opt.querySelector(".selected-mark");
+        if (mark) mark.textContent = isCurrent ? "✓" : "";
+      });
+
+      closeDropdown();
+    }
+
+    trigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (dropdown.classList.contains("open")) {
+        closeDropdown();
+      } else {
+        openDropdown();
+      }
+    });
+
+    trigger.addEventListener("keydown", (e) => {
+      const isOpen = dropdown.classList.contains("open");
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (!isOpen) {
+          openDropdown();
+        } else {
+          updateFocusedOption((focusedIndex + 1) % options.length);
+        }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (!isOpen) {
+          openDropdown();
+        } else {
+          updateFocusedOption((focusedIndex - 1 + options.length) % options.length);
+        }
+      } else if (e.key === "Enter" || e.key === " ") {
+        if (isOpen) {
+          e.preventDefault();
+          selectLanguage(options[focusedIndex]);
+        }
+      } else if (e.key === "Escape") {
+        closeDropdown();
+      }
+    });
+
+    options.forEach((opt) => {
+      opt.addEventListener("click", (e) => {
+        e.stopPropagation();
+        selectLanguage(opt);
+        trigger.focus();
+      });
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!dropdown.contains(e.target)) {
+        closeDropdown();
+      }
+    });
+
+    // ======== Start -> exam.html Redirect ========
+    btnStartExam.addEventListener("click", () => {
+      try {
+        localStorage.setItem("examLanguage", selectedLang);
+        localStorage.setItem("examLanguageLabel", selectedLangLabel);
+        localStorage.setItem("candidateAppNo", CANDIDATE_DATA.applicationNo);
+        localStorage.setItem("candidateName", CANDIDATE_DATA.name);
+      } catch (err) {
+        // Storage blocked ho tab bhi redirect chalega
+      }
+      window.location.href = "exam.html";
+    });
+  </script>
+</body>
+</html>
