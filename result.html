@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exam Result</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #f4f5f7;
+      color: #111111;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Thank You mode mein poora page bilkul plain blank white rahega */
+    body.thankyou-mode {
+      background: #ffffff;
+    }
+
+    body.thankyou-mode .top-strip,
+    body.thankyou-mode .result-main,
+    body.thankyou-mode .bottom-bar {
+      display: none;
+    }
+
+    /* ================= TOP INFO STRIP ================= */
+    .top-strip {
+      background: #ffffff;
+      border-bottom: 1.5px solid #222222;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .top-strip h1 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #111111;
+    }
+
+    .candidate-meta {
+      font-size: 13px;
+      font-weight: 600;
+      color: #333333;
+    }
+
+    /* ================= MAIN RESULT CARD ================= */
+    .result-main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+    }
+
+    .result-wrap {
+      width: 100%;
+      max-width: 720px;
+    }
+
+    .result-card {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+      background: #ffffff;
+      border: 2px solid #222222;
+    }
+
+    /* Left Side: Candidate Photo */
+    .photo-col {
+      width: 176px;
+      flex-shrink: 0;
+      background: #fafafa;
+      border-right: 2px solid #222222;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .photo-frame {
+      width: 124px;
+      height: 142px;
+      border: 1.5px solid #333333;
+      background: #e6e6e6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .photo-frame img,
+    .photo-frame svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-caption {
+      font-size: 12px;
+      font-weight: 700;
+      color: #222222;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      text-align: center;
+    }
+
+    /* Right Side: 2 Rows (Right Answer & Wrong Question) */
+    .stats-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .stat-row {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 180px;
+      align-items: center;
+      padding: 18px 22px;
+      gap: 16px;
+      border-bottom: 1.5px solid #222222;
+    }
+
+    .stat-row:last-child {
+      border-bottom: none;
+    }
+
+    .stat-label {
+      font-size: 17px;
+      font-weight: 700;
+      color: #111111;
+    }
+
+    /* Number ke just neeche input box */
+    .number-box-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-number {
+      width: 100%;
+      font-size: 28px;
+      font-weight: 800;
+      color: #111111;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .verify-input {
+      width: 100%;
+      height: 40px;
+      padding: 6px 10px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #111111;
+      background: #ffffff;
+      border: 1.5px solid #444444;
+      border-radius: 0;
+      text-align: center;
+      outline: none;
+    }
+
+    .verify-input:focus {
+      border: 2px solid #111111;
+    }
+
+    .verify-input.matched {
+      border-color: #111111;
+      background: #f0f0f0;
+    }
+
+    .verify-input.mismatch {
+      border-style: dashed;
+      border-color: #555555;
+    }
+
+    .helper-row {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #333333;
+    }
+
+    .error-msg {
+      font-weight: 700;
+      color: #111111;
+      min-height: 18px;
+    }
+
+    /* ================= BOTTOM-RIGHT NEXT BUTTON ================= */
+    .bottom-bar {
+      width: 100%;
+      background: #ffffff;
+      border-top: 1.5px solid #222222;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      position: sticky;
+      bottom: 0;
+    }
+
+    .btn-next {
+      min-width: 120px;
+      padding: 11px 28px;
+      font-size: 15px;
+      font-weight: 700;
+      background: #222222;
+      color: #ffffff;
+      border: 1.5px solid #111111;
+      border-radius: 0;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .btn-next:hover:not(:disabled) {
+      background: #000000;
+    }
+
+    .btn-next:disabled {
+      background: #b5b5b5;
+      border-color: #888888;
+      color: #f5f5f5;
+      cursor: not-allowed;
+    }
+
+    /* ================= BLANK THANK YOU SCREEN ================= */
+    .thankyou-screen {
+      display: none;
+      flex: 1;
+      min-height: 100vh;
+      width: 100%;
+      background: #ffffff;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    body.thankyou-mode .thankyou-screen {
+      display: flex;
+    }
+
+    .thankyou-text {
+      font-size: 32px;
+      font-weight: 700;
+      color: #111111;
+      text-align: center;
+    }
+
+    /* ================= MOBILE RESPONSIVE ================= */
+    @media (max-width: 600px) {
+      .top-strip {
+        padding: 12px 14px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+
+      .result-main {
+        padding: 18px 12px;
+        align-items: flex-start;
+      }
+
+      .result-card {
+        flex-direction: column;
+      }
+
+      .photo-col {
+        width: 100%;
+        border-right: none;
+        border-bottom: 2px solid #222222;
+        padding: 16px;
+      }
+
+      .photo-frame {
+        width: 104px;
+        height: 120px;
+      }
+
+      .stat-row {
+        grid-template-columns: 1fr 140px;
+        padding: 14px 16px;
+      }
+
+      .stat-label {
+        font-size: 15px;
+      }
+
+      .stat-number {
+        font-size: 24px;
+      }
+
+      .bottom-bar {
+        padding: 12px 16px;
+      }
+
+      .thankyou-text {
+        font-size: 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Info Strip -->
+  <header class="top-strip">
+    <h1>Exam Result Summary</h1>
+    <div class="candidate-meta" id="candidate-meta">App No: 202604589123 | Name: Rahul Sharma</div>
+  </header>
+
+  <!-- Main Result Area -->
+  <main class="result-main">
+    <div class="result-wrap">
+      <section class="result-card" aria-label="Candidate Result">
+        <!-- Left Side: Candidate Photo -->
+        <div class="photo-col">
+          <div class="photo-frame" id="candidate-photo">
+            <!-- Apni asli photo lagane ke liye is svg ki jagah <img src="photo1.jpg" alt="Candidate Photo"> lagayein -->
+            <svg viewBox="0 0 120 135" xmlns="http://www.w3.org/2000/svg" aria-label="Candidate Photo Placeholder">
+              <rect width="120" height="135" fill="#dcdcdc" />
+              <circle cx="60" cy="48" r="24" fill="#888888" />
+              <path d="M20 125 C20 90, 100 90, 100 125 Z" fill="#888888" />
+            </svg>
+          </div>
+          <span class="photo-caption">Candidate Photo</span>
+        </div>
+
+        <!-- Right Side: Row 1 (Right Answer) & Row 2 (Wrong Question) -->
+        <div class="stats-col">
+          <div class="stat-row">
+            <label class="stat-label" for="input-right">Right Answer</label>
+            <div class="number-box-stack">
+              <div class="stat-number" id="display-right">0</div>
+              <input
+                type="text"
+                inputmode="numeric"
+                id="input-right"
+                class="verify-input"
+                maxlength="4"
+                autocomplete="off"
+                placeholder="Enter number"
+                aria-label="Enter Right Answer number"
+              />
+            </div>
+          </div>
+
+          <div class="stat-row">
+            <label class="stat-label" for="input-wrong">Wrong Question</label>
+            <div class="number-box-stack">
+              <div class="stat-number" id="display-wrong">0</div>
+              <input
+                type="text"
+                inputmode="numeric"
+                id="input-wrong"
+                class="verify-input"
+                maxlength="4"
+                autocomplete="off"
+                placeholder="Enter number"
+                aria-label="Enter Wrong Question number"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="helper-row">
+        <span id="helper-text">Upar dikhaye gaye numbers ko unke neeche wale box mein enter karke Next dabayein.</span>
+        <span class="error-msg" id="error-msg" role="status"></span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom-Right Next Button -->
+  <footer class="bottom-bar">
+    <button type="button" class="btn-next" id="btn-next" disabled>Next</button>
+  </footer>
+
+  <!-- Pure Blank Thank You Screen -->
+  <section id="screen-thankyou" class="thankyou-screen" aria-label="Thank You">
+    <h1 class="thankyou-text">Thank You</h1>
+  </section>
+
+  <script>
+    // ======== exam.html se save hua examResult read karein ========
+    let rightCount = 0;
+    let wrongCount = 0;
+    let candidateAppNo = "202604589123";
+    let candidateName = "Rahul Sharma";
+
+    try {
+      const rawResult = localStorage.getItem("examResult");
+      if (rawResult) {
+        const resultData = JSON.parse(rawResult);
+        if (typeof resultData.correct === "number") rightCount = resultData.correct;
+        if (typeof resultData.wrong === "number") wrongCount = resultData.wrong;
+        if (resultData.applicationNo) candidateAppNo = resultData.applicationNo;
+        if (resultData.name) candidateName = resultData.name;
+      } else {
+        candidateAppNo = localStorage.getItem("candidateAppNo") || candidateAppNo;
+        candidateName = localStorage.getItem("candidateName") || candidateName;
+      }
+    } catch (err) {
+      // Storage blocked ho to default 0 values dikhengi
+    }
+
+    const candidateMeta = document.getElementById("candidate-meta");
+    const displayRight = document.getElementById("display-right");
+    const displayWrong = document.getElementById("display-wrong");
+    const inputRight = document.getElementById("input-right");
+    const inputWrong = document.getElementById("input-wrong");
+    const errorMsg = document.getElementById("error-msg");
+    const btnNext = document.getElementById("btn-next");
+
+    candidateMeta.textContent = `App No: ${candidateAppNo} | Name: ${candidateName}`;
+    displayRight.textContent = String(rightCount);
+    displayWrong.textContent = String(wrongCount);
+
+    function sanitizeDigits(inputEl) {
+      inputEl.value = inputEl.value.replace(/\D/g, "");
+    }
+
+    function checkMatch() {
+      const rightVal = inputRight.value.trim();
+      const wrongVal = inputWrong.value.trim();
+
+      const rightOk = rightVal !== "" && rightVal === String(rightCount);
+      const wrongOk = wrongVal !== "" && wrongVal === String(wrongCount);
+
+      inputRight.classList.toggle("matched", rightOk);
+      inputRight.classList.toggle("mismatch", rightVal !== "" && !rightOk);
+
+      inputWrong.classList.toggle("matched", wrongOk);
+      inputWrong.classList.toggle("mismatch", wrongVal !== "" && !wrongOk);
+
+      const allOk = rightOk && wrongOk;
+      btnNext.disabled = !allOk;
+
+      if (allOk) {
+        errorMsg.textContent = "";
+      } else if (rightVal !== "" && wrongVal !== "") {
+        errorMsg.textContent = "Numbers match nahi kar rahe hain.";
+      } else {
+        errorMsg.textContent = "";
+      }
+    }
+
+    function goToThankYou() {
+      const rightVal = inputRight.value.trim();
+      const wrongVal = inputWrong.value.trim();
+
+      if (rightVal !== String(rightCount) || wrongVal !== String(wrongCount)) {
+        errorMsg.textContent = "Dono box mein upar diya hua exact number fill karein.";
+        return;
+      }
+
+      document.body.classList.add("thankyou-mode");
+    }
+
+    inputRight.addEventListener("input", () => {
+      sanitizeDigits(inputRight);
+      checkMatch();
+    });
+
+    inputWrong.addEventListener("input", () => {
+      sanitizeDigits(inputWrong);
+      checkMatch();
+    });
+
+    [inputRight, inputWrong].forEach((el) => {
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          goToThankYou();
+        }
+      });
+    });
+
+    btnNext.addEventListener("click", goToThankYou);
+  </script>
+</body>
+</html>
