@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MP Constable Online Exam</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #f2f3f5;
+      color: #111111;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    /* Slim Top Info Strip */
+    .top-strip {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #222222;
+      padding: 0 2px;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .exam-name {
+      font-weight: 700;
+      font-size: 14px;
+      color: #111111;
+    }
+
+    .candidate-meta {
+      color: #444444;
+      font-weight: 600;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      border: 1.5px solid #222222;
+      background: #ffffff;
+    }
+
+    .lang-btn {
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      border: none;
+      background: #ffffff;
+      color: #222222;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: #222222;
+      color: #ffffff;
+    }
+
+    /* Main Bordered Frame (Matching Sketch) */
+    .exam-frame {
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      min-height: 540px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 2px solid #222222;
+      display: flex;
+      align-items: stretch;
+    }
+
+    /* ================= LEFT PANEL: QUESTION + OPTIONS + NEXT ================= */
+    .question-section {
+      flex: 1;
+      min-width: 0;
+      border-right: 2px solid #222222;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+    }
+
+    .question-body {
+      flex: 1;
+      padding: 26px 28px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Top Question Line (Q1 XYZ with underline) */
+    .question-header {
+      border-bottom: 1.5px solid #222222;
+      padding-bottom: 14px;
+    }
+
+    .question-meta-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #555555;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .subject-tag {
+      border: 1px solid #777777;
+      padding: 2px 8px;
+      background: #f5f5f5;
+      color: #222222;
+    }
+
+    .question-text {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: #111111;
+    }
+
+    /* Vertical Options with Circled A, B, C, D */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .option-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 11px 14px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .option-row:hover {
+      background: #f5f5f5;
+      border-color: #bbbbbb;
+    }
+
+    .option-row.selected {
+      background: #edf7f0;
+      border-color: #1b8a3e;
+    }
+
+    /* Hidden native radio (keeps keyboard & screen reader support intact) */
+    .option-radio {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .opt-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid #222222;
+      background: #ffffff;
+      color: #111111;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .option-row.selected .opt-circle {
+      background: #1b8a3e;
+      border-color: #14532d;
+      color: #ffffff;
+    }
+
+    .option-radio:focus-visible + .opt-circle {
+      outline: 2px solid #111111;
+      outline-offset: 2px;
+    }
+
+    .opt-text {
+      font-size: 16px;
+      line-height: 1.4;
+      color: #111111;
+      flex: 1;
+    }
+
+    /* Bottom Corner Controls inside Question Section */
+    .question-footer {
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 14px 0 0 20px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-clear {
+      margin-bottom: 12px;
+      padding: 8px 14px;
+      background: #ffffff;
+      color: #333333;
+      border: 1px solid #777777;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-clear:hover:not(:disabled) {
+      background: #efefef;
+    }
+
+    .btn-clear:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .footer-nav-box {
+      display: flex;
+      align-items: stretch;
+      margin-left: auto;
+    }
+
+    .btn-nav {
+      min-width: 102px;
+      padding: 12px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      border: none;
+      border-top: 2px solid #222222;
+      border-left: 2px solid #222222;
+      cursor: pointer;
+      background: #f0f0f0;
+      color: #111111;
+    }
+
+    .btn-nav:hover:not(:disabled) {
+      background: #dfdfdf;
+    }
+
+    .btn-nav:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-next {
+      background: #222222;
+      color: #ffffff;
+    }
+
+    .btn-next:hover {
+      background: #000000;
+    }
+
+    .btn-end {
+      background: #b91c1c;
+      color: #ffffff;
+    }
+
+    .btn-end:hover {
+      background: #991b1b;
+    }
+
+    /* ================= RIGHT SIDEBAR: TIMER -> SLOT ATTEMPT -> QUESTION CIRCLES ================= */
+    .right-sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      background: #fafafa;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 1. Timer */
+    .sidebar-timer {
+      padding: 16px 14px;
+      border-bottom: 2px solid #222222;
+      text-align: center;
+    }
+
+    .sidebar-label {
+      font-size: 15px;
+      font-weight: 700;
+      color: #111111;
+      margin-bottom: 6px;
+    }
+
+    .timer-display {
+      font-size: 28px;
+      font-weight: 800;
+      color: #111111;
+      letter-spacing: 1px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-display.low-time {
+      color: #b91c1c;
+    }
+
+    /* 2. Slot Attempt Box + Label */
+    .sidebar-slot {
+      padding: 18px 20px 16px;
+      border-bottom: 2px solid #222222;
+      text-align: center;
+    }
+
+    .slot-box {
+      position: relative;
+      width: 100%;
+      height: 36px;
+      border: 2px solid #222222;
+      background: #ffffff;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .slot-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: #bbf7d0;
+      transition: width 0.2s ease;
+    }
+
+    .slot-percent-text {
+      position: relative;
+      z-index: 1;
+      font-size: 15px;
+      font-weight: 800;
+      color: #111111;
+    }
+
+    .slot-count-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: #444444;
+      margin-top: 2px;
+    }
+
+    /* 3. Question Label + 3-Column Circle Palette */
+    .sidebar-questions {
+      flex: 1;
+      padding: 18px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .total-q-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: #444444;
+      margin-bottom: 14px;
+    }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px 20px;
+      width: 100%;
+      max-width: 210px;
+      justify-items: center;
+    }
+
+    .q-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2px solid #444444;
+      background: #e5e7eb;
+      color: #111111;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .q-circle.status-unvisited {
+      background: #e5e7eb;
+      border-color: #6b7280;
+      color: #1f2937;
+    }
+
+    .q-circle.status-visited {
+      background: #dc2626;
+      border-color: #991b1b;
+      color: #ffffff;
+    }
+
+    .q-circle.status-attempted {
+      background: #1b8a3e;
+      border-color: #14532d;
+      color: #ffffff;
+    }
+
+    .q-circle.status-next {
+      background: #eab308;
+      border-color: #a16207;
+      color: #111111;
+    }
+
+    .q-circle.current-active {
+      outline: 3px solid #111111;
+      outline-offset: 2px;
+    }
+
+    /* Compact Status Legend */
+    .legend {
+      margin-top: auto;
+      padding-top: 20px;
+      width: 100%;
+      border-top: 1px solid #d4d4d4;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #222222;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid #444444;
+    }
+
+    .legend-dot.green { background: #1b8a3e; border-color: #14532d; }
+    .legend-dot.red { background: #dc2626; border-color: #991b1b; }
+    .legend-dot.gold { background: #eab308; border-color: #a16207; }
+    .legend-dot.gray { background: #e5e7eb; border-color: #6b7280; }
+
+    /* ================= CONFIRMATION POPUPS ================= */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      border: 2px solid #222222;
+      padding: 22px 20px;
+      text-align: center;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #111111;
+      margin-bottom: 10px;
+    }
+
+    .modal-text {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #222222;
+      margin-bottom: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .modal-btn {
+      min-width: 94px;
+      padding: 9px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      border: 1.5px solid #222222;
+      cursor: pointer;
+    }
+
+    .modal-btn-no {
+      background: #f0f0f0;
+      color: #111111;
+    }
+
+    .modal-btn-no:hover {
+      background: #dcdcdc;
+    }
+
+    .modal-btn-yes {
+      background: #222222;
+      color: #ffffff;
+    }
+
+    .modal-btn-yes:hover {
+      background: #000000;
+    }
+
+    /* Small Portrait Phone Adjustment */
+    @media (max-width: 620px) {
+      body {
+        padding: 8px;
+      }
+
+      .exam-frame {
+        flex-direction: column-reverse;
+        min-height: auto;
+      }
+
+      .question-section {
+        border-right: none;
+        border-top: 2px solid #222222;
+      }
+
+      .right-sidebar {
+        width: 100%;
+      }
+
+      .palette-grid {
+        grid-template-columns: repeat(5, 1fr);
+        max-width: 100%;
+        gap: 10px;
+      }
+
+      .q-circle {
+        width: 40px;
+        height: 40px;
+        font-size: 15px;
+      }
+
+      .legend {
+        margin-top: 14px;
+        padding-top: 10px;
+      }
+
+      .question-body {
+        padding: 18px 14px 16px;
+      }
+
+      .question-text {
+        font-size: 17px;
+      }
+
+      .question-footer {
+        padding: 10px 0 0 12px;
+      }
+
+      .btn-nav {
+        min-width: 88px;
+        padding: 11px 14px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Slim Top Info Bar -->
+  <header class="top-strip">
+    <div class="top-left">
+      <span class="exam-name">MP Police Constable Exam</span>
+      <span class="candidate-meta" id="candidate-meta">App No: 202604589123 | Name: Rahul Sharma</span>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Question Language">
+      <button type="button" class="lang-btn" id="lang-en">Eng</button>
+      <button type="button" class="lang-btn" id="lang-hi">Hin</button>
+    </div>
+  </header>
+
+  <!-- Main Sketch Layout Frame -->
+  <main class="exam-frame">
+    <!-- Left Column: Question + Circled Options + Bottom-Right Next/End Button -->
+    <section class="question-section" aria-label="Question Section">
+      <div class="question-body">
+        <div class="question-header">
+          <div class="question-meta-line">
+            <span id="q-counter">Question 1 of 5</span>
+            <span class="subject-tag" id="q-subject">MP GK</span>
+          </div>
+          <div class="question-text" id="question-text"></div>
+        </div>
+
+        <div class="options-list" id="options-list" role="radiogroup" aria-label="Answer Options"></div>
+      </div>
+
+      <footer class="question-footer">
+        <button type="button" class="btn-clear" id="btn-clear">Clear</button>
+        <div class="footer-nav-box">
+          <button type="button" class="btn-nav" id="btn-prev">Previous</button>
+          <button type="button" class="btn-nav btn-next" id="btn-next">Next</button>
+          <button type="button" class="btn-nav btn-end" id="btn-end" style="display: none;">End Exam</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- Right Sidebar: Timer -> Slot Attempt Box -> Question Circles (3 per row) -->
+    <aside class="right-sidebar" aria-label="Exam Status Sidebar">
+      <div class="sidebar-timer">
+        <div class="sidebar-label">Timer</div>
+        <div class="timer-display" id="timer-display">02:00:00</div>
+      </div>
+
+      <div class="sidebar-slot">
+        <div class="slot-box" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="slot-progressbar">
+          <div class="slot-fill" id="slot-fill"></div>
+          <span class="slot-percent-text" id="slot-percent">0%</span>
+        </div>
+        <div class="sidebar-label" style="margin-bottom: 0;">Slot Attempt</div>
+        <div class="slot-count-sub" id="slot-count">0 / 5 Attempted</div>
+      </div>
+
+      <div class="sidebar-questions">
+        <div class="sidebar-label" style="margin-bottom: 2px;">Question</div>
+        <div class="total-q-sub" id="total-q-sub">Total: 5</div>
+        <div class="palette-grid" id="palette-grid"></div>
+
+        <div class="legend">
+          <div class="legend-item">
+            <span class="legend-dot green"></span>
+            <span>Attempted</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot red"></span>
+            <span>Not Attempted</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot gold"></span>
+            <span>Next Question</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot gray"></span>
+            <span>Not Visited</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Popup 1: Confirm End Exam -->
+  <div class="modal-overlay" id="modal-confirm-1" role="dialog" aria-modal="true" aria-labelledby="modal1-title">
+    <div class="modal-box">
+      <div class="modal-title" id="modal1-title">End Exam</div>
+      <p class="modal-text">Are you sure you want to end the exam?</p>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-btn-no" id="modal1-no">No</button>
+        <button type="button" class="modal-btn modal-btn-yes" id="modal1-yes">Yes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popup 2: Final Exit Warning -->
+  <div class="modal-overlay" id="modal-confirm-2" role="dialog" aria-modal="true" aria-labelledby="modal2-title">
+    <div class="modal-box">
+      <div class="modal-title" id="modal2-title">Final Warning</div>
+      <p class="modal-text">
+        If you exit once, you cannot go back to the previous page or resume the exam. Are you sure?
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-btn-no" id="modal2-no">No</button>
+        <button type="button" class="modal-btn modal-btn-yes" id="modal2-yes">Yes</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ======== 5 MP Constable Practice Questions (Bilingual: Eng / Hin) ========
+    const QUESTIONS = [
+      {
+        id: 1,
+        subject: { en: "MP GK", hi: "MP सामान्य ज्ञान" },
+        text: {
+          en: "What is the capital of Madhya Pradesh?",
+          hi: "मध्य प्रदेश की राजधानी क्या है?"
+        },
+        options: {
+          en: ["Indore", "Bhopal", "Jabalpur", "Gwalior"],
+          hi: ["इंदौर", "भोपाल", "जबलपुर", "ग्वालियर"]
+        },
+        correctIndex: 1
+      },
+      {
+        id: 2,
+        subject: { en: "MP GK", hi: "MP सामान्य ज्ञान" },
+        text: {
+          en: "Which river is known as the 'Lifeline of Madhya Pradesh'?",
+          hi: "किस नदी को 'मध्य प्रदेश की जीवन रेखा' कहा जाता है?"
+        },
+        options: {
+          en: ["Chambal", "Betwa", "Narmada", "Tapti"],
+          hi: ["चंबल", "बेतवा", "नर्मदा", "ताप्ती"]
+        },
+        correctIndex: 2
+      },
+      {
+        id: 3,
+        subject: { en: "MP GK", hi: "MP सामान्य ज्ञान" },
+        text: {
+          en: "In which city of Madhya Pradesh is the famous Mahakaleshwar Jyotirlinga temple located?",
+          hi: "प्रसिद्ध महाकालेश्वर ज्योतिर्लिंग मंदिर मध्य प्रदेश के किस शहर में स्थित है?"
+        },
+        options: {
+          en: ["Ujjain", "Satna", "Rewa", "Sagar"],
+          hi: ["उज्जैन", "सतना", "रीवा", "सागर"]
+        },
+        correctIndex: 0
+      },
+      {
+        id: 4,
+        subject: { en: "Maths", hi: "गणित" },
+        text: {
+          en: "If a train runs at a speed of 60 km/h, how much distance will it cover in 2.5 hours?",
+          hi: "यदि एक ट्रेन 60 किमी/घंटा की गति से चलती है, तो वह 2.5 घंटे में कितनी दूरी तय करेगी?"
+        },
+        options: {
+          en: ["120 km", "140 km", "150 km", "180 km"],
+          hi: ["120 किमी", "140 किमी", "150 किमी", "180 किमी"]
+        },
+        correctIndex: 2
+      },
+      {
+        id: 5,
+        subject: { en: "Science", hi: "विज्ञान" },
+        text: {
+          en: "What is the chemical symbol of Gold?",
+          hi: "सोने (Gold) का रासायनिक प्रतीक क्या है?"
+        },
+        options: {
+          en: ["Ag", "Fe", "Gd", "Au"],
+          hi: ["Ag", "Fe", "Gd", "Au"]
+        },
+        correctIndex: 3
+      }
+    ];
+
+    const OPTION_LETTERS = ["A", "B", "C", "D"];
+    const TOTAL_EXAM_SECONDS = 2 * 60 * 60; // 2 hours
+
+    // Read candidate details & selected language saved by demo.html
+    let currentLang = "en";
+    let candidateAppNo = "202604589123";
+    let candidateName = "Rahul Sharma";
+
+    try {
+      const savedLang = localStorage.getItem("examLanguage");
+      if (savedLang === "en" || savedLang === "hi") currentLang = savedLang;
+      candidateAppNo = localStorage.getItem("candidateAppNo") || candidateAppNo;
+      candidateName = localStorage.getItem("candidateName") || candidateName;
+    } catch (err) {}
+
+    // Exam State
+    let currentIndex = 0;
+    const answers = new Array(QUESTIONS.length).fill(null);
+    const visited = new Array(QUESTIONS.length).fill(false);
+    visited[0] = true;
+    let remainingSeconds = TOTAL_EXAM_SECONDS;
+    let timerInterval = null;
+    let isSubmitting = false;
+
+    // DOM Elements
+    const candidateMeta = document.getElementById("candidate-meta");
+    const langBtnEn = document.getElementById("lang-en");
+    const langBtnHi = document.getElementById("lang-hi");
+
+    const qCounter = document.getElementById("q-counter");
+    const qSubject = document.getElementById("q-subject");
+    const questionText = document.getElementById("question-text");
+    const optionsList = document.getElementById("options-list");
+
+    const btnClear = document.getElementById("btn-clear");
+    const btnPrev = document.getElementById("btn-prev");
+    const btnNext = document.getElementById("btn-next");
+    const btnEnd = document.getElementById("btn-end");
+
+    const timerDisplay = document.getElementById("timer-display");
+    const slotProgressbar = document.getElementById("slot-progressbar");
+    const slotFill = document.getElementById("slot-fill");
+    const slotPercent = document.getElementById("slot-percent");
+    const slotCount = document.getElementById("slot-count");
+    const totalQSub = document.getElementById("total-q-sub");
+    const paletteGrid = document.getElementById("palette-grid");
+
+    const modal1 = document.getElementById("modal-confirm-1");
+    const modal1No = document.getElementById("modal1-no");
+    const modal1Yes = document.getElementById("modal1-yes");
+    const modal2 = document.getElementById("modal-confirm-2");
+    const modal2No = document.getElementById("modal2-no");
+    const modal2Yes = document.getElementById("modal2-yes");
+
+    candidateMeta.textContent = `App No: ${candidateAppNo} | Name: ${candidateName}`;
+    totalQSub.textContent = `Total: ${QUESTIONS.length}`;
+
+    // ======== Timer ========
+    function formatTime(totalSec) {
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      return [hrs, mins, secs].map((n) => String(n).padStart(2, "0")).join(":");
+    }
+
+    function updateTimerUI() {
+      timerDisplay.textContent = formatTime(remainingSeconds);
+      timerDisplay.classList.toggle("low-time", remainingSeconds <= 300);
+    }
+
+    function startTimer() {
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        if (isSubmitting) return;
+        remainingSeconds -= 1;
+        if (remainingSeconds <= 0) {
+          remainingSeconds = 0;
+          updateTimerUI();
+          clearInterval(timerInterval);
+          finishExam();
+        } else {
+          updateTimerUI();
+        }
+      }, 1000);
+    }
+
+    // ======== Slot Attempt & Palette Circles ========
+    function getNextUpcomingIndex() {
+      for (let i = currentIndex + 1; i < QUESTIONS.length; i += 1) {
+        if (!visited[i] && answers[i] === null) return i;
+      }
+      return -1;
+    }
+
+    function updateStatsAndPalette() {
+      const attemptedCount = answers.filter((a) => a !== null).length;
+      const pct = Math.round((attemptedCount / QUESTIONS.length) * 100);
+
+      slotFill.style.width = `${pct}%`;
+      slotPercent.textContent = `${pct}%`;
+      slotCount.textContent = `${attemptedCount} / ${QUESTIONS.length} Attempted`;
+      slotProgressbar.setAttribute("aria-valuenow", String(pct));
+
+      const nextUpcomingIdx = getNextUpcomingIndex();
+      paletteGrid.innerHTML = "";
+
+      QUESTIONS.forEach((q, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "q-circle";
+        btn.textContent = String(idx + 1);
+        btn.setAttribute("aria-label", `Question ${idx + 1}`);
+
+        if (answers[idx] !== null) {
+          btn.classList.add("status-attempted"); // Green
+          btn.title = `Question ${idx + 1}: Attempted`;
+        } else if (visited[idx]) {
+          btn.classList.add("status-visited"); // Red
+          btn.title = `Question ${idx + 1}: Seen, Not Attempted`;
+        } else if (idx === nextUpcomingIdx) {
+          btn.classList.add("status-next"); // Golden
+          btn.title = `Question ${idx + 1}: Next Question`;
+        } else {
+          btn.classList.add("status-unvisited"); // Gray
+          btn.title = `Question ${idx + 1}: Not Visited`;
+        }
+
+        if (idx === currentIndex) {
+          btn.classList.add("current-active");
+        }
+
+        btn.addEventListener("click", () => goToQuestion(idx));
+        paletteGrid.appendChild(btn);
+      });
+    }
+
+    // ======== Question & Options Rendering ========
+    function updateSelectionUI() {
+      const rows = optionsList.querySelectorAll(".option-row");
+      rows.forEach((row, idx) => {
+        const isSelected = answers[currentIndex] === idx;
+        row.classList.toggle("selected", isSelected);
+        const radio = row.querySelector(".option-radio");
+        if (radio) radio.checked = isSelected;
+      });
+      btnClear.disabled = answers[currentIndex] === null;
+      updateStatsAndPalette();
+    }
+
+    function renderLanguageButtons() {
+      langBtnEn.classList.toggle("active", currentLang === "en");
+      langBtnHi.classList.toggle("active", currentLang === "hi");
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentIndex];
+      const isLast = currentIndex === QUESTIONS.length - 1;
+
+      qCounter.textContent = `Question ${currentIndex + 1} of ${QUESTIONS.length}`;
+      qSubject.textContent = q.subject[currentLang];
+      questionText.textContent = `Q${currentIndex + 1}. ${q.text[currentLang]}`;
+
+      optionsList.innerHTML = "";
+      q.options[currentLang].forEach((optText, optIdx) => {
+        const label = document.createElement("label");
+        label.className = "option-row";
+
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.className = "option-radio";
+        radio.name = `question-${q.id}`;
+        radio.value = String(optIdx);
+        radio.checked = answers[currentIndex] === optIdx;
+
+        radio.addEventListener("change", () => {
+          answers[currentIndex] = optIdx;
+          updateSelectionUI();
+        });
+
+        const circle = document.createElement("span");
+        circle.className = "opt-circle";
+        circle.textContent = OPTION_LETTERS[optIdx];
+
+        const textSpan = document.createElement("span");
+        textSpan.className = "opt-text";
+        textSpan.textContent = optText;
+
+        label.appendChild(radio);
+        label.appendChild(circle);
+        label.appendChild(textSpan);
+        optionsList.appendChild(label);
+      });
+
+      btnPrev.disabled = currentIndex === 0;
+      btnNext.style.display = isLast ? "none" : "inline-block";
+      btnEnd.style.display = isLast ? "inline-block" : "none";
+
+      renderLanguageButtons();
+      updateSelectionUI();
+    }
+
+    function goToQuestion(index) {
+      if (index < 0 || index >= QUESTIONS.length) return;
+      currentIndex = index;
+      visited[index] = true;
+      renderQuestion();
+    }
+
+    btnClear.addEventListener("click", () => {
+      answers[currentIndex] = null;
+      updateSelectionUI();
+    });
+
+    btnPrev.addEventListener("click", () => {
+      if (currentIndex > 0) goToQuestion(currentIndex - 1);
+    });
+
+    btnNext.addEventListener("click", () => {
+      if (currentIndex < QUESTIONS.length - 1) goToQuestion(currentIndex + 1);
+    });
+
+    langBtnEn.addEventListener("click", () => {
+      currentLang = "en";
+      try { localStorage.setItem("examLanguage", "en"); } catch (err) {}
+      renderQuestion();
+    });
+
+    langBtnHi.addEventListener("click", () => {
+      currentLang = "hi";
+      try { localStorage.setItem("examLanguage", "hi"); } catch (err) {}
+      renderQuestion();
+    });
+
+    // ======== Double Confirmation Popups ========
+    function openModal(el) { el.classList.add("open"); }
+    function closeModal(el) { el.classList.remove("open"); }
+
+    btnEnd.addEventListener("click", () => openModal(modal1));
+    modal1No.addEventListener("click", () => closeModal(modal1));
+    modal1Yes.addEventListener("click", () => {
+      closeModal(modal1);
+      openModal(modal2);
+    });
+    modal2No.addEventListener("click", () => closeModal(modal2));
+    modal2Yes.addEventListener("click", () => {
+      closeModal(modal2);
+      finishExam();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (modal2.classList.contains("open")) closeModal(modal2);
+        else if (modal1.classList.contains("open")) closeModal(modal1);
+      }
+    });
+
+    // ======== Save Result & Redirect to result.html ========
+    function finishExam() {
+      if (isSubmitting) return;
+      isSubmitting = true;
+      clearInterval(timerInterval);
+
+      let attempted = 0;
+      let correct = 0;
+      let wrong = 0;
+
+      const details = QUESTIONS.map((q, idx) => {
+        const chosenIdx = answers[idx];
+        const isAttempted = chosenIdx !== null;
+        const isCorrect = isAttempted && chosenIdx === q.correctIndex;
+
+        if (isAttempted) {
+          attempted += 1;
+          if (isCorrect) correct += 1;
+          else wrong += 1;
+        }
+
+        return {
+          id: q.id,
+          subject: q.subject[currentLang],
+          question: q.text[currentLang],
+          options: q.options[currentLang],
+          selectedIndex: chosenIdx,
+          correctIndex: q.correctIndex,
+          isCorrect: isCorrect
+        };
+      });
+
+      const resultData = {
+        applicationNo: candidateAppNo,
+        name: candidateName,
+        language: currentLang,
+        totalQuestions: QUESTIONS.length,
+        attempted: attempted,
+        correct: correct,
+        wrong: wrong,
+        unattempted: QUESTIONS.length - attempted,
+        percentageAttempted: Math.round((attempted / QUESTIONS.length) * 100),
+        scorePercent: Math.round((correct / QUESTIONS.length) * 100),
+        timeTakenSeconds: TOTAL_EXAM_SECONDS - remainingSeconds,
+        submittedAt: new Date().toLocaleString(),
+        details: details
+      };
+
+      try {
+        localStorage.setItem("examResult", JSON.stringify(resultData));
+      } catch (err) {}
+
+      window.location.replace("result.html");
+    }
+
+    renderQuestion();
+    startTimer();
+  </script>
+</body>
+</html>
