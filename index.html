@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exam Candidate Portal</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #f4f6f9;
+      color: #1f2937;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Login page par poora interface plain monochrome rahega */
+    body.login-mode {
+      background: #ffffff;
+      color: #111111;
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ================= SCREEN 1: CANDIDATE HOME ================= */
+    .home-main {
+      flex: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 28px 36px;
+      gap: 24px;
+    }
+
+    .candidate-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 480px;
+      width: 100%;
+    }
+
+    .info-card {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .info-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .info-label {
+      font-size: 12px;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      font-weight: 600;
+    }
+
+    .info-value {
+      font-size: 17px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .info-value.small {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .photo-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .photo-box {
+      width: 148px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      overflow: hidden;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .photo-frame {
+      width: 100%;
+      height: 156px;
+      background: #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .photo-frame img,
+    .photo-frame svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-caption {
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+      padding: 6px;
+      border-top: 1px solid #e5e7eb;
+      background: #f9fafb;
+    }
+
+    /* Seat Number Card - Top Right, Rounded Square, Red BG, White Text */
+    .seat-card {
+      width: 126px;
+      height: 126px;
+      background: #d32f2f;
+      color: #ffffff;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(211, 47, 47, 0.28);
+      flex-shrink: 0;
+      text-align: center;
+      padding: 10px;
+    }
+
+    .seat-label {
+      font-size: 12px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      opacity: 0.92;
+      margin-bottom: 6px;
+    }
+
+    .seat-number {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    /* Bottom Footer Bars */
+    .bottom-bar {
+      width: 100%;
+      background: #ffffff;
+      border-top: 1px solid #d1d5db;
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      position: sticky;
+      bottom: 0;
+    }
+
+    .bottom-bar.center {
+      justify-content: center;
+    }
+
+    .bottom-bar.terms-footer {
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .agree-wrapper {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #111827;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .agree-wrapper input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: #1e293b;
+      flex-shrink: 0;
+    }
+
+    .terms-nav-buttons {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-left: auto;
+    }
+
+    .btn-start {
+      background: #1b8a3e;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 13px 40px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-start:hover {
+      background: #157032;
+    }
+
+    /* ================= SCREEN 2: TERMS & CONDITIONS (7 PAGES) ================= */
+    .terms-header {
+      background: #1e293b;
+      color: #ffffff;
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .terms-header h1 {
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .page-indicator {
+      background: #334155;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .terms-main {
+      flex: 1;
+      padding: 28px 32px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .terms-card {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      max-width: 880px;
+      width: 100%;
+      padding: 28px 32px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .terms-card h2 {
+      font-size: 22px;
+      color: #111827;
+      margin-bottom: 6px;
+    }
+
+    .terms-subtitle {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .terms-list {
+      padding-left: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      line-height: 1.6;
+      font-size: 15px;
+      color: #1f2937;
+    }
+
+    .btn-nav {
+      padding: 10px 24px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+      transition: background 0.15s ease;
+    }
+
+    .btn-prev {
+      background: #f1f5f9;
+      color: #1e293b;
+    }
+
+    .btn-prev:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .btn-prev:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-next {
+      background: #1e293b;
+      color: #ffffff;
+      border-color: #1e293b;
+    }
+
+    .btn-next:hover:not(:disabled) {
+      background: #0f172a;
+    }
+
+    .btn-next:disabled {
+      background: #94a3b8;
+      border-color: #94a3b8;
+      color: #f8fafc;
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    /* ================= SCREEN 3: SIMPLE MONOCHROME LOGIN ================= */
+    .login-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: #ffffff;
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 420px;
+      border: 1px solid #999999;
+      background: #fafafa;
+      padding: 28px 26px;
+    }
+
+    .login-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #111111;
+      text-align: center;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #cccccc;
+    }
+
+    .field-group {
+      margin-bottom: 16px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #222222;
+      margin-bottom: 6px;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+    }
+
+    .plain-input {
+      flex: 1;
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 15px;
+      color: #111111;
+      background: #ffffff;
+      border: 1px solid #888888;
+      border-radius: 0;
+      outline: none;
+    }
+
+    .plain-input:focus {
+      border-color: #111111;
+      background: #ffffff;
+    }
+
+    .plain-input[readonly] {
+      background: #ebebeb;
+      color: #333333;
+      font-weight: 700;
+      cursor: default;
+    }
+
+    /* Sirf points/dots dikhane ke liye */
+    .masked-dots {
+      -webkit-text-security: disc;
+      font-family: Verdana, Arial, sans-serif;
+      letter-spacing: 2px;
+    }
+
+    .masked-dots::placeholder {
+      font-family: Arial, Helvetica, sans-serif;
+      letter-spacing: normal;
+    }
+
+    .plain-input.target-active {
+      border: 2px solid #111111;
+    }
+
+    .kb-icon-btn {
+      width: 44px;
+      background: #e6e6e6;
+      border: 1px solid #888888;
+      color: #111111;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      outline: none;
+    }
+
+    .kb-icon-btn:hover,
+    .kb-icon-btn.active {
+      background: #d4d4d4;
+      border-color: #111111;
+    }
+
+    .kb-icon-btn svg {
+      width: 24px;
+      height: 24px;
+      stroke: #111111;
+      fill: none;
+    }
+
+    .btn-login-plain {
+      width: 100%;
+      margin-top: 8px;
+      padding: 11px;
+      font-size: 15px;
+      font-weight: 700;
+      background: #333333;
+      color: #ffffff;
+      border: 1px solid #222222;
+      border-radius: 0;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .btn-login-plain:hover {
+      background: #111111;
+    }
+
+    .login-status {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #111111;
+      text-align: center;
+      min-height: 18px;
+      padding: 6px;
+      display: none;
+      border: 1px solid #777777;
+      background: #efefef;
+    }
+
+    .login-status.show {
+      display: block;
+    }
+
+    /* Compact Monochrome Computer Keyboard (Password & PIN dono ke liye) */
+    .virtual-kb {
+      display: none;
+      margin-top: 16px;
+      width: 100%;
+      max-width: 420px;
+      background: #f0f0f0;
+      border: 1px solid #777777;
+      padding: 10px;
+    }
+
+    .virtual-kb.open {
+      display: block;
+    }
+
+    .kb-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #bbbbbb;
+      font-size: 12px;
+      font-weight: 700;
+      color: #222222;
+    }
+
+    .kb-close-btn {
+      background: #dcdcdc;
+      border: 1px solid #777777;
+      color: #111111;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      cursor: pointer;
+    }
+
+    .kb-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .kb-row {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .kb-key {
+      flex: 1;
+      min-width: 26px;
+      height: 32px;
+      background: #ffffff;
+      color: #111111;
+      border: 1px solid #888888;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .kb-key:hover {
+      background: #e2e2e2;
+    }
+
+    .kb-key:active {
+      background: #cfcfcf;
+    }
+
+    .kb-key.wide {
+      flex: 1.7;
+      font-size: 11px;
+      background: #e6e6e6;
+    }
+
+    .kb-key.active-shift {
+      background: #333333;
+      color: #ffffff;
+      border-color: #111111;
+    }
+
+    /* Mobile adjustment */
+    @media (max-width: 640px) {
+      .home-main {
+        padding: 18px 16px;
+        flex-wrap: wrap-reverse;
+      }
+
+      .seat-card {
+        width: 96px;
+        height: 96px;
+        margin-left: auto;
+      }
+
+      .seat-number {
+        font-size: 24px;
+      }
+
+      .photo-box {
+        width: 132px;
+      }
+
+      .terms-header,
+      .terms-main,
+      .bottom-bar {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .terms-card {
+        padding: 20px 18px;
+      }
+
+      .bottom-bar.terms-footer {
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .agree-wrapper {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= PAGE 1: CANDIDATE DETAILS ================= -->
+  <section id="screen-home" class="screen active">
+    <main class="home-main">
+      <!-- Top-Left: Application No, Name, Exam Center, Two Photos -->
+      <div class="candidate-panel">
+        <div class="info-card">
+          <div class="info-row">
+            <span class="info-label">Candidate Application Number</span>
+            <span class="info-value" id="display-app-no">202604589123</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Candidate Name</span>
+            <span class="info-value" id="display-name">Rahul Sharma</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Exam Center</span>
+            <span class="info-value small" id="display-center">Digital Exam Zone, Indore (Code: 1042)</span>
+          </div>
+        </div>
+
+        <!-- Two Photos -->
+        <div class="photo-row">
+          <div class="photo-box">
+            <div class="photo-frame" id="photo-slot-1">
+              <!-- Apni photo ke liye is svg ki jagah <img src="photo1.jpg" alt="Registered Photo"> lagayein -->
+              <svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg" aria-label="Registered Candidate Photo Placeholder">
+                <rect width="120" height="130" fill="#dbe2ea"/>
+                <circle cx="60" cy="48" r="24" fill="#94a3b8"/>
+                <path d="M20 120 C20 88, 100 88, 100 120 Z" fill="#94a3b8"/>
+              </svg>
+            </div>
+            <div class="photo-caption">Registered Photo</div>
+          </div>
+
+          <div class="photo-box">
+            <div class="photo-frame" id="photo-slot-2">
+              <!-- Apni photo ke liye is svg ki jagah <img src="photo2.jpg" alt="Captured Photo"> lagayein -->
+              <svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg" aria-label="Captured Candidate Photo Placeholder">
+                <rect width="120" height="130" fill="#e2e8f0"/>
+                <circle cx="60" cy="48" r="24" fill="#64748b"/>
+                <path d="M20 120 C20 88, 100 88, 100 120 Z" fill="#64748b"/>
+              </svg>
+            </div>
+            <div class="photo-caption">Live Captured Photo</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-Right: Square Rounded Red Card with White Seat Number -->
+      <div class="seat-card" aria-label="Seat Number">
+        <span class="seat-label">Seat No.</span>
+        <span class="seat-number" id="display-seat">B-42</span>
+      </div>
+    </main>
+
+    <!-- Bottom Center: Green Start Login Button -->
+    <footer class="bottom-bar center">
+      <button type="button" class="btn-start" id="btn-start-login">Start Login</button>
+    </footer>
+  </section>
+
+  <!-- ================= PAGE 2-8: TERMS & CONDITIONS (7 PAGES) ================= -->
+  <section id="screen-terms" class="screen">
+    <header class="terms-header">
+      <h1>Examination Terms &amp; Conditions</h1>
+      <span class="page-indicator" id="terms-page-indicator">Page 1 of 7</span>
+    </header>
+
+    <main class="terms-main">
+      <div class="terms-card">
+        <h2 id="terms-title">Page Title</h2>
+        <p class="terms-subtitle" id="terms-subtitle">Read carefully before proceeding.</p>
+        <ol class="terms-list" id="terms-list"></ol>
+      </div>
+    </main>
+
+    <!-- Bottom Bar: Left side mein I Agree (last page par), Right side mein Previous & Next -->
+    <footer class="bottom-bar terms-footer">
+      <label class="agree-wrapper" id="agree-wrapper">
+        <input type="checkbox" id="agree-checkbox" />
+        <span>I Agree</span>
+      </label>
+
+      <div class="terms-nav-buttons">
+        <button type="button" class="btn-nav btn-prev" id="btn-terms-prev">Previous</button>
+        <button type="button" class="btn-nav btn-next" id="btn-terms-next">Next</button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ================= FINAL PAGE: SIMPLE MONOCHROME LOGIN ================= -->
+  <section id="screen-login" class="screen">
+    <div class="login-wrapper">
+      <div class="login-box">
+        <div class="login-title">Candidate Login</div>
+
+        <form id="login-form" autocomplete="off">
+          <div class="field-group">
+            <label class="field-label" for="login-app-no">Application Number</label>
+            <div class="input-row">
+              <input
+                type="text"
+                id="login-app-no"
+                class="plain-input"
+                readonly
+              />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="login-password">Password</label>
+            <div class="input-row">
+              <input
+                type="password"
+                id="login-password"
+                class="plain-input masked-dots"
+                maxlength="20"
+                autocomplete="new-password"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="Enter Password"
+              />
+              <button
+                type="button"
+                class="kb-icon-btn"
+                id="kb-btn-password"
+                title="Open Virtual Keyboard for Password"
+                aria-label="Open Virtual Keyboard for Password"
+              >
+                <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="5" width="20" height="14" rx="2" ry="2"></rect>
+                  <line x1="6" y1="9" x2="6.01" y2="9"></line>
+                  <line x1="10" y1="9" x2="10.01" y2="9"></line>
+                  <line x1="14" y1="9" x2="14.01" y2="9"></line>
+                  <line x1="18" y1="9" x2="18.01" y2="9"></line>
+                  <line x1="6" y1="12.5" x2="6.01" y2="12.5"></line>
+                  <line x1="10" y1="12.5" x2="10.01" y2="12.5"></line>
+                  <line x1="14" y1="12.5" x2="14.01" y2="12.5"></line>
+                  <line x1="18" y1="12.5" x2="18.01" y2="12.5"></line>
+                  <line x1="7" y1="16" x2="17" y2="16"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="login-pin">PIN</label>
+            <div class="input-row">
+              <input
+                type="password"
+                id="login-pin"
+                class="plain-input masked-dots"
+                maxlength="20"
+                autocomplete="new-password"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="Enter PIN"
+              />
+              <button
+                type="button"
+                class="kb-icon-btn"
+                id="kb-btn-pin"
+                title="Open Virtual Keyboard for PIN"
+                aria-label="Open Virtual Keyboard for PIN"
+              >
+                <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="5" width="20" height="14" rx="2" ry="2"></rect>
+                  <line x1="6" y1="9" x2="6.01" y2="9"></line>
+                  <line x1="10" y1="9" x2="10.01" y2="9"></line>
+                  <line x1="14" y1="9" x2="14.01" y2="9"></line>
+                  <line x1="18" y1="9" x2="18.01" y2="9"></line>
+                  <line x1="6" y1="12.5" x2="6.01" y2="12.5"></line>
+                  <line x1="10" y1="12.5" x2="10.01" y2="12.5"></line>
+                  <line x1="14" y1="12.5" x2="14.01" y2="12.5"></line>
+                  <line x1="18" y1="12.5" x2="18.01" y2="12.5"></line>
+                  <line x1="7" y1="16" x2="17" y2="16"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-login-plain">Login</button>
+          <div id="login-status" class="login-status" role="status"></div>
+        </form>
+      </div>
+
+      <!-- Compact On-Screen Computer Keyboard (Password & PIN dono ke liye) -->
+      <div id="virtual-kb" class="virtual-kb" aria-label="On-screen computer keyboard">
+        <div class="kb-header">
+          <span id="kb-title">On-Screen Computer Keyboard</span>
+          <button type="button" class="kb-close-btn" id="kb-close-btn">Close</button>
+        </div>
+        <div id="kb-rows" class="kb-rows"></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // ======== Yahan se candidate details change karein ========
+    const CANDIDATE_DATA = {
+      applicationNo: "202604589123",
+      name: "Rahul Sharma",
+      examCenter: "Digital Exam Zone, Indore (Code: 1042)",
+      seatNo: "B-42"
+    };
+
+    // ======== 7 Pages of Exam Terms & Conditions ========
+    const termsPages = [
+      {
+        title: "1. General Instructions",
+        subtitle: "Please verify your personal details and seating allotment.",
+        points: [
+          "Confirm that the Candidate Application Number, Name, Exam Center, Seat Number, and both photographs displayed on the previous screen match your admit card.",
+          "If any mismatch is found in your photo or personal information, inform the invigilator immediately before proceeding to the login page.",
+          "Do not touch the power button, keyboard shortcuts, or monitor cables attached to your examination terminal.",
+          "Remain seated at your assigned workstation until the invigilator gives the signal to conclude the session."
+        ]
+      },
+      {
+        title: "2. Examination Duration & Timer",
+        subtitle: "Important details regarding timekeeping during the test.",
+        points: [
+          "The official countdown timer is controlled by the examination server and displayed in the top-right corner during the exam.",
+          "When the timer reaches zero, the examination will end and submit your saved responses automatically.",
+          "Once started, the clock does not pause unless authorized centrally by the examination authority during an exceptional technical halt.",
+          "Keep track of your remaining time at regular intervals so that all sections receive adequate attention."
+        ]
+      },
+      {
+        title: "3. Question Navigation & Palette",
+        subtitle: "How to move between questions and understand status indicators.",
+        points: [
+          "Questions are shown one at a time; use the navigation panel on the right side to jump directly to any question number.",
+          "Not Visited indicates you have not opened the question yet; Not Answered indicates you viewed it without saving a response.",
+          "Answered confirms your selected response is saved; Marked for Review helps you flag questions you want to recheck later.",
+          "You can switch freely between sections as permitted by the examination pattern before final submission."
+        ]
+      },
+      {
+        title: "4. Answering & Saving Responses",
+        subtitle: "Guidelines for selecting, modifying, and clearing options.",
+        points: [
+          "To select an answer for a multiple-choice question, click directly on the corresponding option button.",
+          "Always click 'Save & Next' to ensure your selected answer is recorded before moving forward.",
+          "To change a saved answer, click a different option and save again. Use 'Clear Response' to remove your selected choice.",
+          "For numeric entry questions, use the on-screen virtual keypad carefully and double-check decimal places or signs."
+        ]
+      },
+      {
+        title: "5. Prohibited Items & Code of Conduct",
+        subtitle: "Rules to maintain fair and transparent testing conditions.",
+        points: [
+          "Mobile phones, smartwatches, earphones, calculators, Bluetooth devices, and loose printed notes are strictly prohibited inside the exam hall.",
+          "Do not communicate, gesture, or attempt to view another candidate's screen at any point during the examination.",
+          "Any attempt at impersonation, screen tampering, or unfair means may result in immediate disqualification.",
+          "CCTV monitoring is active across the examination laboratory for verification and security purposes."
+        ]
+      },
+      {
+        title: "6. Rough Work & Technical Assistance",
+        subtitle: "What to do if you need sheets or face a system issue.",
+        points: [
+          "Use only the official rough sheets supplied by the invigilator and write your Name, Roll Number, and Seat Number on the top.",
+          "All rough sheets must be handed back to the invigilator before leaving the examination hall.",
+          "In case of a mouse freeze, blank screen, or power interruption, raise your hand calmly without leaving your seat.",
+          "Do not close the browser tab or refresh the screen yourself; wait for technical staff to restore your session safely."
+        ]
+      },
+      {
+        title: "7. Final Declaration & Login Access",
+        subtitle: "Confirm that you have read all terms before opening the login screen.",
+        points: [
+          "Tick the 'I Agree' checkbox at the bottom-left corner to confirm that you have read and understood all instructions across pages 1 to 7.",
+          "Ensure you have your Candidate Password and PIN ready to enter on the Candidate Login screen.",
+          "Use the virtual keyboard icon displayed beside the Password and PIN fields to enter your credentials on the terminal.",
+          "Wait for the invigilator's final announcement before beginning the actual question paper after logging in."
+        ]
+      }
+    ];
+
+    // ======== DOM References ========
+    const screenHome = document.getElementById("screen-home");
+    const screenTerms = document.getElementById("screen-terms");
+    const screenLogin = document.getElementById("screen-login");
+
+    const btnStartLogin = document.getElementById("btn-start-login");
+    const btnTermsPrev = document.getElementById("btn-terms-prev");
+    const btnTermsNext = document.getElementById("btn-terms-next");
+    const agreeWrapper = document.getElementById("agree-wrapper");
+    const agreeCheckbox = document.getElementById("agree-checkbox");
+
+    const termsIndicator = document.getElementById("terms-page-indicator");
+    const termsTitle = document.getElementById("terms-title");
+    const termsSubtitle = document.getElementById("terms-subtitle");
+    const termsList = document.getElementById("terms-list");
+
+    const loginAppNo = document.getElementById("login-app-no");
+    const loginPassword = document.getElementById("login-password");
+    const loginPin = document.getElementById("login-pin");
+    const kbBtnPassword = document.getElementById("kb-btn-password");
+    const kbBtnPin = document.getElementById("kb-btn-pin");
+    const loginForm = document.getElementById("login-form");
+    const loginStatus = document.getElementById("login-status");
+
+    const virtualKb = document.getElementById("virtual-kb");
+    const kbTitle = document.getElementById("kb-title");
+    const kbRows = document.getElementById("kb-rows");
+    const kbCloseBtn = document.getElementById("kb-close-btn");
+
+    // Populate candidate data on home & login screens
+    document.getElementById("display-app-no").textContent = CANDIDATE_DATA.applicationNo;
+    document.getElementById("display-name").textContent = CANDIDATE_DATA.name;
+    document.getElementById("display-center").textContent = CANDIDATE_DATA.examCenter;
+    document.getElementById("display-seat").textContent = CANDIDATE_DATA.seatNo;
+    loginAppNo.value = CANDIDATE_DATA.applicationNo;
+
+    let currentTermIndex = 0;
+    let activeTargetField = null; // "password" or "pin"
+    let isShiftOn = false;
+
+    function showScreen(screenEl) {
+      [screenHome, screenTerms, screenLogin].forEach((s) => s.classList.remove("active"));
+      screenEl.classList.add("active");
+      document.body.classList.toggle("login-mode", screenEl === screenLogin);
+      window.scrollTo(0, 0);
+    }
+
+    function updateTermsButtons() {
+      const isLastPage = currentTermIndex === termsPages.length - 1;
+      btnTermsPrev.disabled = currentTermIndex === 0;
+      agreeWrapper.style.display = isLastPage ? "flex" : "none";
+      btnTermsNext.disabled = isLastPage ? !agreeCheckbox.checked : false;
+    }
+
+    function renderTermsPage(index) {
+      const page = termsPages[index];
+      termsIndicator.textContent = `Page ${index + 1} of ${termsPages.length}`;
+      termsTitle.textContent = page.title;
+      termsSubtitle.textContent = page.subtitle;
+
+      termsList.innerHTML = "";
+      page.points.forEach((pt) => {
+        const li = document.createElement("li");
+        li.textContent = pt;
+        termsList.appendChild(li);
+      });
+
+      updateTermsButtons();
+    }
+
+    btnStartLogin.addEventListener("click", () => {
+      currentTermIndex = 0;
+      agreeCheckbox.checked = false;
+      renderTermsPage(currentTermIndex);
+      showScreen(screenTerms);
+    });
+
+    agreeCheckbox.addEventListener("change", () => {
+      updateTermsButtons();
+    });
+
+    btnTermsPrev.addEventListener("click", () => {
+      if (currentTermIndex > 0) {
+        currentTermIndex -= 1;
+        renderTermsPage(currentTermIndex);
+      }
+    });
+
+    btnTermsNext.addEventListener("click", () => {
+      if (currentTermIndex < termsPages.length - 1) {
+        currentTermIndex += 1;
+        renderTermsPage(currentTermIndex);
+      } else {
+        if (!agreeCheckbox.checked) {
+          return;
+        }
+        loginAppNo.value = CANDIDATE_DATA.applicationNo;
+        loginStatus.classList.remove("show");
+        loginStatus.textContent = "";
+        closeKeyboard();
+        showScreen(screenLogin);
+      }
+    });
+
+    // ======== Full Computer Virtual Keyboard (Password & PIN dono ke liye) ========
+    const computerKeyboardLayout = [
+      ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+      ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
+      ["a", "s", "d", "f", "g", "h", "j", "k", "l"],
+      ["SHIFT", "z", "x", "c", "v", "b", "n", "m", "DEL"],
+      ["@", "#", "$", "_", "-", ".", "CLEAR"]
+    ];
+
+    function getTargetInput() {
+      if (activeTargetField === "password") return loginPassword;
+      if (activeTargetField === "pin") return loginPin;
+      return null;
+    }
+
+    function updateFieldHighlights() {
+      loginPassword.classList.toggle("target-active", activeTargetField === "password");
+      loginPin.classList.toggle("target-active", activeTargetField === "pin");
+      kbBtnPassword.classList.toggle("active", activeTargetField === "password");
+      kbBtnPin.classList.toggle("active", activeTargetField === "pin");
+    }
+
+    function handleKeyPress(key) {
+      const input = getTargetInput();
+      if (!input) return;
+
+      if (key === "SHIFT") {
+        isShiftOn = !isShiftOn;
+        renderKeyboard();
+        return;
+      }
+
+      if (key === "DEL") {
+        input.value = input.value.slice(0, -1);
+      } else if (key === "CLEAR") {
+        input.value = "";
+      } else {
+        const maxLen = parseInt(input.getAttribute("maxlength"), 10) || 20;
+        if (input.value.length < maxLen) {
+          const charToAdd = (isShiftOn && /^[a-z]$/.test(key))
+            ? key.toUpperCase()
+            : key;
+          input.value += charToAdd;
+        }
+      }
+    }
+
+    function renderKeyboard() {
+      kbRows.innerHTML = "";
+      kbTitle.textContent = activeTargetField === "pin"
+        ? "PIN - Computer Keyboard"
+        : "Password - Computer Keyboard";
+
+      computerKeyboardLayout.forEach((row) => {
+        const rowEl = document.createElement("div");
+        rowEl.className = "kb-row";
+
+        row.forEach((key) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "kb-key";
+
+          if (key === "SHIFT") {
+            btn.textContent = "Shift";
+            btn.classList.add("wide");
+            if (isShiftOn) btn.classList.add("active-shift");
+          } else if (key === "DEL") {
+            btn.textContent = "Back";
+            btn.classList.add("wide");
+          } else if (key === "CLEAR") {
+            btn.textContent = "Clear";
+            btn.classList.add("wide");
+          } else {
+            btn.textContent = (isShiftOn && /^[a-z]$/.test(key))
+              ? key.toUpperCase()
+              : key;
+          }
+
+          btn.addEventListener("click", () => handleKeyPress(key));
+          rowEl.appendChild(btn);
+        });
+
+        kbRows.appendChild(rowEl);
+      });
+    }
+
+    function openKeyboardFor(field) {
+      if (activeTargetField === field && virtualKb.classList.contains("open")) {
+        closeKeyboard();
+        return;
+      }
+      activeTargetField = field;
+      isShiftOn = false;
+      renderKeyboard();
+      virtualKb.classList.add("open");
+      updateFieldHighlights();
+    }
+
+    function closeKeyboard() {
+      activeTargetField = null;
+      virtualKb.classList.remove("open");
+      updateFieldHighlights();
+    }
+
+    kbBtnPassword.addEventListener("click", () => openKeyboardFor("password"));
+    kbBtnPin.addEventListener("click", () => openKeyboardFor("pin"));
+    kbCloseBtn.addEventListener("click", closeKeyboard);
+
+    loginPassword.addEventListener("focus", () => {
+      if (virtualKb.classList.contains("open") && activeTargetField !== "password") {
+        activeTargetField = "password";
+        kbTitle.textContent = "Password - Computer Keyboard";
+        updateFieldHighlights();
+      }
+    });
+
+    loginPin.addEventListener("focus", () => {
+      if (virtualKb.classList.contains("open") && activeTargetField !== "pin") {
+        activeTargetField = "pin";
+        kbTitle.textContent = "PIN - Computer Keyboard";
+        updateFieldHighlights();
+      }
+    });
+
+    // Login submit -> demo.html redirect
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const pwd = loginPassword.value.trim();
+      const pin = loginPin.value.trim();
+
+      if (!pwd || !pin) {
+        loginStatus.textContent = "Please enter both Password and PIN.";
+        loginStatus.classList.add("show");
+        return;
+      }
+
+      closeKeyboard();
+      window.location.href = "demo.html";
+    });
+  </script>
+</body>
+</html>
